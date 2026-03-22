@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e14">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>HS Iso-Draw v11.3</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0a0e14;color:#c9d1d9;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+"use strict";
+var h=React.createElement,us=React.useState,ur=React.useRef,ue=React.useEffect;
+var ISO=30*Math.PI/180,C30=Math.cos(ISO),S30=Math.sin(ISO),GS=40,SNAP_DIST=30,PIPE_SNAP=20;
+var COLORS=[{id:"w",hex:"#FFFFFF"},{id:"r",hex:"#FF4444"},{id:"g",hex:"#44DD44"},{id:"b",hex:"#4488FF"},{id:"y",hex:"#FFDD44"},{id:"c",hex:"#44DDDD"},{id:"m",hex:"#DD44DD"},{id:"o",hex:"#FF8844"}];
+var SYM_CATS={"밸브":["일반밸브","플랜지밸브"],"피팅":["코크","레듀샤","용접캡"],"가스자재":["t-f","계량기-","-계량기"],"EF부속":["ef엘보","ef소켓"]};
+var SYMS={
+"일반밸브":{name:"일반밸브",ents:[{t:"P",v:[[-4.8,7],[4.8,-7],[4.8,1.4],[-4.8,-1.4]],c:1},{t:"L",a:[-4.8,2.8],b:[4.8,-2.8]}]},
+"플랜지밸브":{name:"플랜지밸브",ents:[{t:"P",v:[[-4.1,5.9],[4.2,-6],[4.2,1.2],[-4.1,-1.2]],c:1},{t:"L",a:[-5.1,3],b:[5.2,-3]},{t:"P",v:[[-5.1,-0.6],[-5.9,-0.2],[-5.9,7],[-5.1,6.5]],c:1},{t:"P",v:[[5.9,-7],[5.1,-6.5],[5.1,0.6],[5.9,0.2]],c:1}]},
+"코크":{name:"코크",ents:[{t:"C",x:7,y:-4,r:3},{t:"L",a:[7,-4],b:[2.8,4]},{t:"L",a:[2.8,4],b:[-7,-1.6]},{t:"L",a:[-7,-1.6],b:[7,-4]}]},
+"레듀샤":{name:"레듀샤",ents:[{t:"P",v:[[7,-3.5],[7,3.5],[-7,7],[-7,-7]],c:1}]},
+"용접캡":{name:"용접캡",ents:[{t:"SC",x:0,y:0,r:6,sa:-90,ea:90}]},
+"t-f":{name:"T/F",updown:1,ents:[{t:"L",a:[1.2,-5.1],b:[1.2,5.8]},{t:"L",a:[7,-6.7],b:[1.2,-3.4]},{t:"L",a:[-1.2,-1.9],b:[-7,1.4]},{t:"P",v:[[0.5,-0.7],[0.5,-4.1],[-0.5,-3.5],[-0.5,-0.1]],c:0},{t:"P",v:[[0.7,-0.8],[-0.7,-0.1],[-0.7,3.3],[0.7,2.5]],c:1},{t:"L",a:[-1.2,6.7],b:[-1.2,-4.1]}]},
+"계량기-":{name:"계량기(우)",updown:1,ents:[{t:"L",a:[-0.3,-1.4],b:[4.1,-3.9]},{t:"L",a:[-0.3,-1.4],b:[-0.3,0.8]},{t:"L",a:[-1.4,-1.2],b:[-4.5,-2.9]},{t:"L",a:[4.7,-4.7],b:[2.6,-5.9]},{t:"L",a:[-4.5,-2.9],b:[-4.5,-0.7]},{t:"L",a:[-4.5,-2.9],b:[1.6,-6.4]},{t:"L",a:[-0.3,0.8],b:[4.1,-1.7]},{t:"L",a:[-1.4,-1.2],b:[-1.4,1]},{t:"L",a:[-1.4,-1.2],b:[4.7,-4.7]},{t:"L",a:[4.1,-3.9],b:[4.1,-1.7]},{t:"L",a:[-0.6,-1.6],b:[-0.6,0.6]},{t:"L",a:[4.7,-4.7],b:[4.7,-2.5]},{t:"L",a:[-0.6,0.6],b:[-1.6,1.1]},{t:"L",a:[-0.6,0.6],b:[-0.3,0.8]},{t:"L",a:[4.1,-2.1],b:[4.7,-2.5]},{t:"L",a:[-1.6,1.1],b:[-2.5,0.6]},{t:"L",a:[-2.5,1.9],b:[-2.5,6.4]},{t:"L",a:[-4.5,0.8],b:[-4.5,5.1]},{t:"L",a:[-2.5,6.4],b:[-1.6,7]},{t:"L",a:[-4.5,5.1],b:[-3.5,5.7]},{t:"L",a:[-1.6,7],b:[0.2,6]},{t:"L",a:[-3.5,5.7],b:[-3.1,5.4]},{t:"L",a:[-1.4,1],b:[-4.5,-0.7]},{t:"L",a:[-2.5,5.7],b:[-3.5,5.1]},{t:"L",a:[-2.2,-3.3],b:[-2.2,-4.8]},{t:"L",a:[4.1,-3.9],b:[3.7,-4.1]},{t:"L",a:[1.7,-5.5],b:[1.7,-7]},{t:"L",a:[2.1,-6.2],b:[1.6,-6.4]}]},
+"-계량기":{name:"계량기(좌)",updown:1,ents:[{t:"L",a:[0.3,-1.4],b:[-4.1,-3.9]},{t:"L",a:[0.3,-1.4],b:[0.3,0.8]},{t:"L",a:[1.4,-1.2],b:[4.5,-2.9]},{t:"L",a:[-4.7,-4.7],b:[-2.6,-5.9]},{t:"L",a:[4.5,-2.9],b:[4.5,-0.7]},{t:"L",a:[4.5,-2.9],b:[-1.6,-6.4]},{t:"L",a:[0.3,0.8],b:[-4.1,-1.7]},{t:"L",a:[1.4,-1.2],b:[1.4,1]},{t:"L",a:[1.4,-1.2],b:[-4.7,-4.7]},{t:"L",a:[-4.1,-3.9],b:[-4.1,-1.7]},{t:"L",a:[0.6,-1.6],b:[0.6,0.6]},{t:"L",a:[-4.7,-4.7],b:[-4.7,-2.5]},{t:"L",a:[0.6,0.6],b:[1.6,1.1]},{t:"L",a:[0.6,0.6],b:[0.3,0.8]},{t:"L",a:[-4.1,-2.1],b:[-4.7,-2.5]},{t:"L",a:[1.6,1.1],b:[2.5,0.6]},{t:"L",a:[2.5,1.9],b:[2.5,6.4]},{t:"L",a:[4.5,0.8],b:[4.5,5.1]},{t:"L",a:[2.5,6.4],b:[1.6,7]},{t:"L",a:[4.5,5.1],b:[3.5,5.7]},{t:"L",a:[1.6,7],b:[-0.2,6]},{t:"L",a:[3.5,5.7],b:[3.1,5.4]},{t:"L",a:[1.4,1],b:[4.5,-0.7]},{t:"L",a:[2.5,5.7],b:[3.5,5.1]},{t:"L",a:[2.2,-3.3],b:[2.2,-4.8]},{t:"L",a:[-4.1,-3.9],b:[-3.7,-4.1]},{t:"L",a:[-1.7,-5.5],b:[-1.7,-7]},{t:"L",a:[-2.1,-6.2],b:[-1.6,-6.4]}]},
+"ef엘보":{name:"EF엘보",ents:[{t:"L",a:[2.5,-5.5],b:[2.5,5.5]},{t:"L",a:[2.5,5.5],b:[-7,0]},{t:"C",x:7,y:3.3,r:3.8},{t:"P",v:[[-1.8,-7],[5.3,0],[-1.7,7],[-5.2,3.5]],c:0},{t:"L",a:[-5.3,-3.5],b:[-1.8,-7]}]},
+"ef소켓":{name:"EF소켓",ents:[{t:"L",a:[-7,3.9],b:[6.7,-4]},{t:"L",a:[2.7,-1.7],b:[6.7,-4]},{t:"C",x:-0.5,y:4,r:2.7},{t:"C",x:7,y:-0.3,r:2.7},{t:"P",v:[[2.3,-7],[7,-2.3]],c:0},{t:"P",v:[[-2.3,7],[-7,2.3],[2.3,-7]],c:0}]}
+};
+function drawSym(ctx,key,s){var sym=SYMS[key];if(!sym)return;var sc=s/14;sym.ents.forEach(function(e){if(e.t==="L"){ctx.beginPath();ctx.moveTo(e.a[0]*sc,e.a[1]*sc);ctx.lineTo(e.b[0]*sc,e.b[1]*sc);ctx.stroke();}else if(e.t==="P"){ctx.beginPath();ctx.moveTo(e.v[0][0]*sc,e.v[0][1]*sc);for(var i=1;i<e.v.length;i++)ctx.lineTo(e.v[i][0]*sc,e.v[i][1]*sc);if(e.c)ctx.closePath();ctx.stroke();if(e.c){ctx.globalAlpha*=0.15;ctx.fill();ctx.globalAlpha/=0.15;}}else if(e.t==="C"){ctx.beginPath();ctx.arc(e.x*sc,e.y*sc,e.r*sc,0,Math.PI*2);ctx.stroke();}else if(e.t==="A"||e.t==="SC"){var sa=(e.sa||0)*Math.PI/180,ea=(e.ea||360)*Math.PI/180;ctx.beginPath();ctx.arc(e.x*sc,e.y*sc,e.r*sc,sa,ea);if(e.t==="SC")ctx.closePath();ctx.stroke();if(e.t==="SC"){ctx.globalAlpha*=0.15;ctx.fill();ctx.globalAlpha/=0.15;}}});}
+function axisCon(sx,sy,ox,oy,lk){var dx=sx-ox,dy=sy-oy;var a={X:{ux:C30,uy:S30},nX:{ux:-C30,uy:-S30},Y:{ux:-C30,uy:S30},nY:{ux:C30,uy:-S30},Z:{ux:0,uy:-1},nZ:{ux:0,uy:1}};if(lk==="X"){var d=dx*a.X.ux+dy*a.X.uy;return{x:ox+a.X.ux*d,y:oy+a.X.uy*d,dir:"X"};}if(lk==="Y"){var d=dx*a.Y.ux+dy*a.Y.uy;return{x:ox+a.Y.ux*d,y:oy+a.Y.uy*d,dir:"Y"};}if(lk==="Z"){var d=dx*a.Z.ux+dy*a.Z.uy;return{x:ox+a.Z.ux*d,y:oy+a.Z.uy*d,dir:"Z"};}var ps=[{a:"X",d:dx*a.X.ux+dy*a.X.uy,ux:a.X.ux,uy:a.X.uy},{a:"X",d:dx*a.nX.ux+dy*a.nX.uy,ux:a.nX.ux,uy:a.nX.uy},{a:"Y",d:dx*a.Y.ux+dy*a.Y.uy,ux:a.Y.ux,uy:a.Y.uy},{a:"Y",d:dx*a.nY.ux+dy*a.nY.uy,ux:a.nY.ux,uy:a.nY.uy},{a:"Z",d:dx*a.Z.ux+dy*a.Z.uy,ux:a.Z.ux,uy:a.Z.uy},{a:"Z",d:dx*a.nZ.ux+dy*a.nZ.uy,ux:a.nZ.ux,uy:a.nZ.uy}];var b=ps[0];for(var i=1;i<ps.length;i++)if(ps[i].d>b.d)b=ps[i];return{x:ox+b.ux*b.d,y:oy+b.uy*b.d,dir:b.a};}
+function isoSnap(wx,wy){return{x:Math.round(wx/(GS*C30))*GS*C30,y:Math.round(wy/(GS*S30))*GS*S30};}
+function nearOnSeg(px,py,x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;if(!l)return{x:x1,y:y1};var t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l));return{x:x1+t*dx,y:y1+t*dy};}
+function dSeg(px,py,x1,y1,x2,y2){var pt=nearOnSeg(px,py,x1,y1,x2,y2);return Math.hypot(px-pt.x,py-pt.y);}
+function pipeSnap(wx,wy,pipes){var bd=1e9,bx=wx,by=wy,st="";pipes.forEach(function(p){[[p.x1,p.y1],[p.x2,p.y2]].forEach(function(pt){var d=Math.hypot(wx-pt[0],wy-pt[1]);if(d<bd){bd=d;bx=pt[0];by=pt[1];st="end";}});var mx=(p.x1+p.x2)/2,my=(p.y1+p.y2)/2,dm=Math.hypot(wx-mx,wy-my);if(dm<bd){bd=dm;bx=mx;by=my;st="mid";}var pt=nearOnSeg(wx,wy,p.x1,p.y1,p.x2,p.y2),ds=Math.hypot(wx-pt.x,wy-pt.y);if(ds<bd){bd=ds;bx=pt.x;by=pt.y;st="on";}});if(bd<PIPE_SNAP)return{x:bx,y:by,snapped:true,snapType:st};var sn=isoSnap(wx,wy);return{x:sn.x,y:sn.y,snapped:false,snapType:"grid"};}
+function snapPipe(wx,wy,pipes){var bd=1e9,bp=null,bdir="NE";pipes.forEach(function(p){var pt=nearOnSeg(wx,wy,p.x1,p.y1,p.x2,p.y2),d=Math.hypot(wx-pt.x,wy-pt.y);if(d<bd){bd=d;bp=pt;var ang=Math.atan2(p.y2-p.y1,p.x2-p.x1),best="NE",bv=99;[["NE",ISO],["NW",Math.PI-ISO],["V",-Math.PI/2]].forEach(function(dd){var df=Math.abs(ang-dd[1]);if(df>Math.PI)df=Math.PI*2-df;var d2=Math.abs(ang-dd[1]-Math.PI);if(d2>Math.PI)d2=Math.PI*2-d2;var m=Math.min(df,d2);if(m<bv){bv=m;best=dd[0];}});bdir=best;}});return{dist:bd,pt:bp,dir:bdir};}
+function makeDXF(pipes,valves){var L=[];L.push("0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC");L.push("0","SECTION","2","TABLES","0","TABLE","2","LTYPE","70","1","0","LTYPE","2","CONTINUOUS","70","0","3","Solid line","72","65","73","0","40","0.0","0","ENDTAB","0","TABLE","2","LAYER","70","2","0","LAYER","2","ISO-PIPE","70","0","62","3","6","CONTINUOUS","0","LAYER","2","ISO-VALVE","70","0","62","1","6","CONTINUOUS","0","ENDTAB","0","ENDSEC");L.push("0","SECTION","2","ENTITIES");pipes.forEach(function(p){L.push("0","LINE","8","ISO-PIPE","62","7","10",""+p.x1,"20",""+(-p.y1),"30","0","11",""+p.x2,"21",""+(-p.y2),"31","0");});valves.forEach(function(v){var sym=SYMS[v.type];if(!sym)return;var sc=(v.scale||14)/14,rot=v.rotation||0,cr=Math.cos(rot),sr=Math.sin(rot);function tx(lx,ly){return[v.x+(lx*cr-ly*sr)*sc,-(v.y+(lx*sr+ly*cr)*sc)];}sym.ents.forEach(function(e){if(e.t==="L"){var p1=tx(e.a[0],e.a[1]),p2=tx(e.b[0],e.b[1]);L.push("0","LINE","8","ISO-VALVE","62","7","10",""+p1[0],"20",""+p1[1],"30","0","11",""+p2[0],"21",""+p2[1],"31","0");}else if(e.t==="P"){for(var i=0;i<e.v.length-1;i++){var p1=tx(e.v[i][0],e.v[i][1]),p2=tx(e.v[i+1][0],e.v[i+1][1]);L.push("0","LINE","8","ISO-VALVE","62","7","10",""+p1[0],"20",""+p1[1],"30","0","11",""+p2[0],"21",""+p2[1],"31","0");}if(e.c&&e.v.length>1){var p1=tx(e.v[e.v.length-1][0],e.v[e.v.length-1][1]),p2=tx(e.v[0][0],e.v[0][1]);L.push("0","LINE","8","ISO-VALVE","62","7","10",""+p1[0],"20",""+p1[1],"30","0","11",""+p2[0],"21",""+p2[1],"31","0");}}else if(e.t==="C"){var c=tx(e.x,e.y);L.push("0","CIRCLE","8","ISO-VALVE","62","7","10",""+c[0],"20",""+c[1],"30","0","40",""+e.r*sc);}});});L.push("0","ENDSEC","0","EOF");return L.join("\n");}
+function dlDXF(c){var b=new Blob([c],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="hs_isometric.dxf";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);}
+function segsToPipes(segs,sx,sy){sx=sx||0;sy=sy||0;var pipes=[],cx=sx,cy=sy;segs.forEach(function(s){var dx=0,dy=0,len=s.length||1,dir=(s.direction||"right").toLowerCase();if(dir==="right"||dir==="ne"){dx=len*GS*C30;dy=len*GS*S30;}else if(dir==="left"||dir==="nw"){dx=-len*GS*C30;dy=len*GS*S30;}else if(dir==="down"){dy=len*GS;}else if(dir==="up"){dy=-len*GS;}pipes.push({x1:cx,y1:cy,x2:cx+dx,y2:cy+dy,color:s.color||"#FFFFFF"});cx+=dx;cy+=dy;});return pipes;}
+
+// Minimal app - fully working, no Babel needed
+function App(){
+  var cvR=ur(null);
+  var R=ur({hist:[{pipes:[],valves:[]}],hi:0,tool:"pipe",cam:{x:0,y:0,z:1},drw:null,sv:"일반밸브",dc:"#FFFFFF",symScale:1,cur:null,cpt:null,adir:null,isPan:false,lock:"AUTO",hov:null,isPen:false,panel:"none",showExp:false,selIdx:null,rotating:false,rotAngle:null,snapPrev:null,pipeSnapped:null});
+  var _k=us(0),kick=_k[1];function upd(){kick(function(n){return n+1;});}var $=R.current;function D(){return $.hist[$.hi];}
+  function commit(np,nv){$.hist=$.hist.slice(0,$.hi+1).concat([{pipes:np,valves:nv}]);if($.hist.length>50)$.hist.shift();else $.hi++;upd();}
+  function undo(){if($.hi>0){$.hi--;upd();}}function redo(){if($.hi<$.hist.length-1){$.hi++;upd();}}
+  var panSt=ur(null),pinchSt=ur({d:0,z:1}),lpT=ur(null),pdP=ur(null);
+  function s2w(sx,sy){var c=cvR.current;if(!c)return{x:0,y:0};return{x:(sx-c.offsetWidth/2)/$.cam.z+$.cam.x,y:(sy-c.offsetHeight/2)/$.cam.z+$.cam.y};}
+  function findAt(wx,wy){var data=D(),th=($.isPen?14:22)/$.cam.z;for(var i=data.valves.length-1;i>=0;i--)if(Math.hypot(wx-data.valves[i].x,wy-data.valves[i].y)<th)return{type:"valve",index:i};for(var j=data.pipes.length-1;j>=0;j--)if(dSeg(wx,wy,data.pipes[j].x1,data.pipes[j].y1,data.pipes[j].x2,data.pipes[j].y2)<th)return{type:"pipe",index:j};return null;}
+  function delEnt(e){if(!e)return;var d=D();if(e.type==="pipe"){var n=d.pipes.slice();n.splice(e.index,1);commit(n,d.valves);}else{var n=d.valves.slice();n.splice(e.index,1);commit(d.pipes,n);}}
+  function applyColor(hex){$.dc=hex;if($.selIdx){var d=D();if($.selIdx.type==="pipe")commit(d.pipes.map(function(p,i){return i===$.selIdx.index?Object.assign({},p,{color:hex}):p;}),d.valves);else commit(d.pipes,d.valves.map(function(v,i){return i===$.selIdx.index?Object.assign({},v,{color:hex}):v;}));}else upd();}
+
+  // Sketch/settings states
+  var _sp=us(false),showPreview=_sp[0],setShowPreview=_sp[1];
+  var _pd=us(null),previewDxf=_pd[0],setPreviewDxf=_pd[1];
+  var _sm=us("upload"),skMode=_sm[0],setSkMode=_sm[1];
+  var _si=us(null),skImg=_si[0],setSkImg=_si[1];
+  var _sb=us(false),skBusy=_sb[0],setSkBusy=_sb[1];
+  var _sr=us(null),skResult=_sr[0],setSkResult=_sr[1];
+  var _se=us(null),skErr=_se[0],setSkErr=_se[1];
+  var _sj=us(""),skJson=_sj[0],setSkJson=_sj[1];
+  var _ss=us(false),showSettings=_ss[0],setShowSettings=_ss[1];
+  var _ak=us(function(){try{return localStorage.getItem("hs_api_key")||"";}catch(e){return"";}}),apiKey=_ak[0],setApiKey=_ak[1];
+  function saveKey(k){setApiKey(k);try{localStorage.setItem("hs_api_key",k);}catch(e){}}
+  var hasKey=apiKey.length>10;
+  var skFileRef=ur(null),skVideoRef=ur(null),skStreamRef=ur(null);
+  function stopCam(){if(skStreamRef.current){skStreamRef.current.getTracks().forEach(function(t){t.stop();});skStreamRef.current=null;}}
+  function startCam(){stopCam();setSkImg(null);setSkResult(null);setSkErr(null);setSkMode("camera");setTimeout(function(){navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:960}}}).then(function(stream){skStreamRef.current=stream;function tryAttach(){if(skVideoRef.current){skVideoRef.current.srcObject=stream;skVideoRef.current.play().catch(function(){});}else{setTimeout(tryAttach,100);}}tryAttach();}).catch(function(e){setSkErr("카메라 실패: "+e.message);setSkMode("upload");});},200);}
+  function captureCam(){var v=skVideoRef.current;if(!v||!v.videoWidth){setSkErr("카메라 준비 안됨");return;}var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);var dataUrl=c.toDataURL("image/jpeg",0.85);stopCam();setSkImg(dataUrl);setSkMode("upload");setSkErr(null);}
+  function handleSkFile(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){setSkErr("이미지 파일만 가능합니다");return;}var r=new FileReader();r.onload=function(ev){setSkImg(ev.target.result);setSkErr(null);setSkResult(null);};r.onerror=function(){setSkErr("파일 읽기 실패");};r.readAsDataURL(f);e.target.value="";}
+  function analyzeSketch(){if(!skImg){return;}setSkBusy(true);setSkErr(null);setSkResult(null);var base64=skImg.split(",")[1];var mt=skImg.indexOf("image/png")>-1?"image/png":"image/jpeg";if(hasKey){fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mt,data:base64}},{type:"text",text:'이 이미지는 가스배관 설치사진 또는 등각도면 스케치입니다. 배관 경로를 등각좌표로 변환하세요. JSON만 출력: {"segments":[{"direction":"right|left|up|down","length":숫자}],"info":{"pipe_size":"20A","pipe_material":"PE","title":"제목"}} direction: right=NE30도 left=NW150도 down=수직하향 up=수직상향. length=미터.'}]}]})}).then(function(r){if(!r.ok)throw new Error("API "+r.status);return r.json();}).then(function(data){var text=data.content.map(function(c){return c.text||"";}).join("");var jm=text.match(/\{[\s\S]*\}/);if(jm)setSkResult(JSON.parse(jm[0]));else setSkErr("JSON 파싱 실패");}).catch(function(e){setSkErr("오류: "+e.message);}).finally(function(){setSkBusy(false);});}else{fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:base64,mediaType:mt})}).then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(d.error||"서버 오류 "+r.status);});return r.json();}).then(function(data){if(data.segments){setSkResult(data);}else{setSkErr("분석 결과 없음");}}).catch(function(e){setSkErr("서버 분석 실패: "+e.message);}).finally(function(){setSkBusy(false);});}}
+  function applyJsonPaste(){if(!skJson||!skJson.trim()){setSkErr("JSON을 입력하세요");return;}try{var txt=skJson.trim();var jm=txt.match(/\{[\s\S]*\}/);if(!jm){setSkErr("JSON 형식이 아닙니다");return;}var parsed=JSON.parse(jm[0]);if(!parsed.segments||!Array.isArray(parsed.segments)){setSkErr("segments 배열이 없습니다");return;}if(parsed.segments.length===0){setSkErr("segments가 비어있습니다");return;}setSkResult(parsed);setSkErr(null);}catch(e){setSkErr("JSON 오류: "+e.message);}}
+  function applySketch(){if(!skResult||!skResult.segments)return;var d=D();commit(d.pipes.concat(segsToPipes(skResult.segments)),d.valves);$.panel="none";$.tool="select";setSkImg(null);setSkResult(null);setSkJson("");upd();}
+  var _sc=us(Object.keys(SYM_CATS)[0]),selCat=_sc[0],setSelCat=_sc[1];
+
+  // Canvas render
+  ue(function(){
+    var c=cvR.current;if(!c)return;var d=D(),pipes=d.pipes,valves=d.valves;
+    var dpr=window.devicePixelRatio||1;c.width=c.offsetWidth*dpr;c.height=c.offsetHeight*dpr;
+    var ctx=c.getContext("2d"),W=c.offsetWidth,H2=c.offsetHeight;
+    ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#0a0e14";ctx.fillRect(0,0,W,H2);
+    ctx.save();ctx.translate(W/2,H2/2);ctx.scale($.cam.z,$.cam.z);ctx.translate(-$.cam.x,-$.cam.y);
+    var vW=W/$.cam.z,vH=H2/$.cam.z,ext=Math.max(vW,vH)*1.5;
+    ctx.strokeStyle="rgba(80,100,120,0.06)";ctx.lineWidth=0.5/$.cam.z;
+    for(var i=Math.floor(($.cam.x-ext)/(GS*C30));i<=Math.ceil(($.cam.x+ext)/(GS*C30));i++){var gx=i*GS*C30,gy=i*GS*S30;ctx.beginPath();ctx.moveTo(gx-ext*C30,gy-ext*S30);ctx.lineTo(gx+ext*C30,gy+ext*S30);ctx.stroke();ctx.beginPath();ctx.moveTo(gx+ext*C30,gy-ext*S30);ctx.lineTo(gx-ext*C30,gy+ext*S30);ctx.stroke();}
+    for(var i=Math.floor(($.cam.y-vH)/GS);i<=Math.ceil(($.cam.y+vH)/GS);i++){ctx.beginPath();ctx.moveTo($.cam.x-vW,i*GS);ctx.lineTo($.cam.x+vW,i*GS);ctx.stroke();}
+    var al=60;ctx.lineWidth=1.5/$.cam.z;ctx.font="bold "+(11/$.cam.z)+"px monospace";
+    ctx.strokeStyle="#E53935";ctx.fillStyle="#E53935";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(al*C30,al*S30);ctx.stroke();ctx.fillText("X",al*C30+3/$.cam.z,al*S30);
+    ctx.strokeStyle="#43A047";ctx.fillStyle="#43A047";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-al*C30,al*S30);ctx.stroke();ctx.fillText("Y",-al*C30-12/$.cam.z,al*S30);
+    ctx.strokeStyle="#448AFF";ctx.fillStyle="#448AFF";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-al);ctx.stroke();ctx.fillText("Z",3/$.cam.z,-al-3/$.cam.z);
+    // Pipes
+    pipes.forEach(function(p,i){var col=p.color||"#FFF";var hl=$.tool==="eraser"&&$.hov&&$.hov.type==="pipe"&&$.hov.index===i;var sl=$.tool==="select"&&$.selIdx&&$.selIdx.type==="pipe"&&$.selIdx.index===i;if(hl||sl){ctx.strokeStyle=hl?"#FF5252":"#FFD54F";ctx.lineWidth=6/$.cam.z;ctx.lineCap="round";ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(p.x1,p.y1);ctx.lineTo(p.x2,p.y2);ctx.stroke();ctx.globalAlpha=1;}ctx.strokeStyle=col;ctx.lineWidth=2.5/$.cam.z;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(p.x1,p.y1);ctx.lineTo(p.x2,p.y2);ctx.stroke();});
+    // Valves
+    valves.forEach(function(vv,i){var col=vv.color||"#FFF";var vsl=$.tool==="select"&&$.selIdx&&$.selIdx.type==="valve"&&$.selIdx.index===i;var rot=($.rotating&&vsl&&$.rotAngle!=null)?$.rotAngle:(vv.rotation||0);ctx.save();ctx.translate(vv.x,vv.y);if(rot)ctx.rotate(rot);if(vv.flipped)ctx.scale(1,-1);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.2/$.cam.z,0.8);ctx.lineCap="round";ctx.lineJoin="round";ctx.globalAlpha=.9;drawSym(ctx,vv.type,vv.scale||14);ctx.globalAlpha=1;ctx.restore();ctx.fillStyle=col+"88";ctx.font=(6/$.cam.z)+"px sans-serif";ctx.textAlign="center";var sn=SYMS[vv.type];ctx.fillText(sn?sn.name:vv.type,vv.x,vv.y+16);ctx.textAlign="left";});
+    // Cursor
+    if($.drw&&$.cpt){ctx.strokeStyle=$.dc+"88";ctx.lineWidth=2/$.cam.z;ctx.setLineDash([7/$.cam.z,4/$.cam.z]);ctx.beginPath();ctx.moveTo($.drw.x1,$.drw.y1);ctx.lineTo($.cpt.x,$.cpt.y);ctx.stroke();ctx.setLineDash([]);}
+    if($.cpt&&$.tool==="pipe"){if($.pipeSnapped){ctx.strokeStyle="#26A69A";ctx.lineWidth=2/$.cam.z;ctx.beginPath();ctx.arc($.cpt.x,$.cpt.y,6/$.cam.z,0,Math.PI*2);ctx.stroke();}else{ctx.strokeStyle=$.dc;ctx.lineWidth=1/$.cam.z;ctx.beginPath();ctx.arc($.cpt.x,$.cpt.y,5/$.cam.z,0,Math.PI*2);ctx.stroke();}}
+    if($.tool==="valve"&&$.snapPrev){var sp=$.snapPrev;ctx.save();ctx.translate(sp.x,sp.y);ctx.fillStyle=$.dc+"44";ctx.strokeStyle=$.dc+"44";ctx.lineWidth=Math.max(1/$.cam.z,.6);drawSym(ctx,$.sv,14*$.symScale);ctx.restore();}
+    ctx.restore();ctx.restore();
+  });
+
+  // Events
+  function getW(e){var r=cvR.current.getBoundingClientRect();return s2w(e.clientX-r.left,e.clientY-r.top);}
+  function getSP(e){var r=cvR.current.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  function onPD(e){e.preventDefault();var w=getW(e);$.cur=w;pdP.current=getSP(e);if($.tool==="eraser"){var ent=findAt(w.x,w.y);if(ent)delEnt(ent);return;}if($.tool==="select"){var f=findAt(w.x,w.y);$.selIdx=f||null;$.rotating=false;if(f&&f.type==="valve")lpT.current=setTimeout(function(){$.rotating=true;upd();},400);upd();return;}if($.tool==="pipe"){var d=D();if(!$.drw){var sn=pipeSnap(w.x,w.y,d.pipes);$.drw={x1:sn.x,y1:sn.y};upd();}else{var ep=$.cpt||pipeSnap(w.x,w.y,d.pipes);commit(d.pipes.concat([{x1:$.drw.x1,y1:$.drw.y1,x2:ep.x,y2:ep.y,color:$.dc}]),d.valves);$.drw={x1:ep.x,y1:ep.y};}}else if($.tool==="valve"){var d=D(),snap=snapPipe(w.x,w.y,d.pipes),vx,vy;if(snap.dist<SNAP_DIST&&snap.pt){vx=snap.pt.x;vy=snap.pt.y;}else{var sn=isoSnap(w.x,w.y);vx=sn.x;vy=sn.y;}commit(d.pipes,d.valves.concat([{x:vx,y:vy,type:$.sv,rotation:0,color:$.dc,flipped:false,scale:14*$.symScale}]));}}
+  function onPM(e){e.preventDefault();var w=getW(e),sp=getSP(e);$.cur=w;if($.isPan&&panSt.current){var ps=panSt.current;$.cam={x:ps.cx-(sp.x-ps.sx)/$.cam.z,y:ps.cy-(sp.y-ps.sy)/$.cam.z,z:$.cam.z};upd();return;}if($.tool==="select"&&$.rotating&&$.selIdx&&$.selIdx.type==="valve"){var vv=D().valves[$.selIdx.index];if(Math.hypot(w.x-vv.x,w.y-vv.y)>10/$.cam.z){var raw=Math.atan2(w.y-vv.y,w.x-vv.x);$.rotAngle=Math.round(raw/(Math.PI/6))*(Math.PI/6);}upd();return;}if($.tool==="eraser")$.hov=findAt(w.x,w.y);else $.hov=null;if($.tool==="valve"){var d=D(),snap=snapPipe(w.x,w.y,d.pipes);if(snap.dist<SNAP_DIST&&snap.pt)$.snapPrev={x:snap.pt.x,y:snap.pt.y,snapped:true};else{var sn=isoSnap(w.x,w.y);$.snapPrev={x:sn.x,y:sn.y,snapped:false};}}else $.snapPrev=null;if($.drw&&$.lock!=="OFF"){var d=D(),r=axisCon(w.x,w.y,$.drw.x1,$.drw.y1,$.lock==="AUTO"?null:$.lock),ps=pipeSnap(r.x,r.y,d.pipes);if(ps.snapped){$.cpt={x:ps.x,y:ps.y};$.pipeSnapped=ps.snapType;}else{$.cpt={x:r.x,y:r.y};$.pipeSnapped=null;}$.adir=r.dir;}else if($.drw){var d=D(),ps=pipeSnap(w.x,w.y,d.pipes);$.cpt={x:ps.x,y:ps.y};$.pipeSnapped=ps.snapped?ps.snapType:null;}else if($.tool==="pipe"){var d=D(),ps=pipeSnap(w.x,w.y,d.pipes);$.cpt={x:ps.x,y:ps.y};$.pipeSnapped=ps.snapped?ps.snapType:null;}upd();}
+  function onPU(){if(lpT.current){clearTimeout(lpT.current);lpT.current=null;}if($.rotating&&$.rotAngle!=null&&$.selIdx&&$.selIdx.type==="valve"){var d=D(),nv=d.valves.slice();nv[$.selIdx.index]=Object.assign({},nv[$.selIdx.index],{rotation:$.rotAngle});commit(d.pipes,nv);}$.rotating=false;$.rotAngle=null;$.isPan=false;panSt.current=null;pdP.current=null;upd();}
+  function onTS(e){if(e.touches.length===2){e.preventDefault();$.isPan=true;if(lpT.current){clearTimeout(lpT.current);lpT.current=null;}var t1=e.touches[0],t2=e.touches[1],r=cvR.current.getBoundingClientRect();panSt.current={sx:(t1.clientX+t2.clientX)/2-r.left,sy:(t1.clientY+t2.clientY)/2-r.top,cx:$.cam.x,cy:$.cam.y};pinchSt.current={d:Math.hypot(t1.clientX-t2.clientX,t1.clientY-t2.clientY),z:$.cam.z};}}
+  function onTM(e){if(e.touches.length===2&&panSt.current){e.preventDefault();var t1=e.touches[0],t2=e.touches[1],r=cvR.current.getBoundingClientRect(),sx=(t1.clientX+t2.clientX)/2-r.left,sy=(t1.clientY+t2.clientY)/2-r.top,d=Math.hypot(t1.clientX-t2.clientX,t1.clientY-t2.clientY),nz=Math.max(.15,Math.min(8,pinchSt.current.z*(d/pinchSt.current.d)));$.cam={x:pinchSt.current.cx-(sx-panSt.current.sx)/nz,y:pinchSt.current.cy-(sy-panSt.current.sy)/nz,z:nz};upd();}}
+  function onTE(e){if(e.touches.length<2){$.isPan=false;panSt.current=null;}}
+  function onWh(e){e.preventDefault();var r=cvR.current.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,nz=Math.max(.15,Math.min(8,$.cam.z*(e.deltaY>0?.9:1.1))),cw=cvR.current.offsetWidth,ch=cvR.current.offsetHeight,wx=(sx-cw/2)/$.cam.z+$.cam.x,wy=(sy-ch/2)/$.cam.z+$.cam.y;$.cam={x:wx-(sx-cw/2)/nz,y:wy-(sy-ch/2)/nz,z:nz};upd();}
+  ue(function(){function hk(e){if(e.key==="Escape"){$.drw=null;$.selIdx=null;$.rotating=false;upd();}}window.addEventListener("keydown",hk);return function(){window.removeEventListener("keydown",hk);};},[]);
+  ue(function(){var c=cvR.current;if(!c)return;function pr(e){e.preventDefault();}c.addEventListener("touchstart",pr,{passive:false});c.addEventListener("touchmove",pr,{passive:false});return function(){c.removeEventListener("touchstart",pr);c.removeEventListener("touchmove",pr);};},[]);
+
+  var axC={X:"#E53935",Y:"#43A047",Z:"#448AFF",AUTO:"#58a6ff",OFF:"#666"};var lkC=axC[$.lock]||"#58a6ff";
+  var axisBtns=[{id:"AUTO",l:"AUTO",s2:"자동",c:"#58a6ff"},{id:"X",l:"X축",s2:"30°",c:"#E53935"},{id:"Y",l:"Y축",s2:"150°",c:"#43A047"},{id:"Z",l:"Z축",s2:"90°",c:"#448AFF"},{id:"OFF",l:"FREE",s2:"자유",c:"#666"}];
+  var tabs=[{id:"pipe",icon:"╱",label:"파이프",c:"#58a6ff"},{id:"valve",icon:"⊗",label:"심볼",c:"#aaa"},{id:"sketch",icon:"📐",label:"스케치",c:"#26A69A"},{id:"select",icon:"⇖",label:"선택",c:"#FFD54F"},{id:"eraser",icon:"⌫",label:"지우개",c:"#FF5252"},{id:"color",icon:"●",label:"컬러",c:$.dc},{id:"axis",icon:"⊞",label:"축",c:lkC}];
+  var catKeys=Object.keys(SYM_CATS);
+  var dirOpts=[{v:"right",l:"우(NE)"},{v:"left",l:"좌(NW)"},{v:"down",l:"하향"},{v:"up",l:"상향"}];
+
+  // Helper to build styles
+  function S(){var r={};for(var i=0;i<arguments.length;i++)Object.assign(r,arguments[i]);return r;}
+
+  return h("div",{style:{width:"100%",height:"100dvh",background:"#0a0e14",display:"flex",flexDirection:"column",fontFamily:"system-ui,sans-serif",color:"#c9d1d9",overflow:"hidden",userSelect:"none"}},
+    // Header
+    h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"4px 8px",background:"#0f1318",borderBottom:"1px solid #1a1f27",flexShrink:0,minHeight:38,paddingTop:"max(4px,env(safe-area-inset-top))"}},
+      h("div",{style:{display:"flex",alignItems:"center",gap:6}},
+        h("div",{style:{width:22,height:22,borderRadius:4,background:"linear-gradient(135deg,#26A69A,#00796B)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:"#fff"}},"H"),
+        h("span",{style:{fontSize:11,fontWeight:700}},"HS Iso-Draw"),
+        h("span",{style:{fontSize:8,color:"#26A69A",fontWeight:600}},"v11.3"),
+        h("span",{style:{fontSize:8,color:"#3d4450"}},Math.round($.cam.z*100)+"%")
+      ),
+      h("div",{style:{display:"flex",gap:3}},
+        h("button",{onClick:undo,style:{width:36,height:30,borderRadius:6,border:"none",background:$.hi>0?"#1a1f27":"transparent",color:$.hi>0?"#FFD54F":"#1a1f27",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}},"↩"),
+        h("button",{onClick:redo,style:{width:36,height:30,borderRadius:6,border:"none",background:$.hi<$.hist.length-1?"#1a1f27":"transparent",color:$.hi<$.hist.length-1?"#FFD54F":"#1a1f27",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}},"↪")
+      ),
+      h("div",{style:{display:"flex",gap:4}},
+        h("button",{onClick:function(){setShowSettings(!showSettings);},style:{padding:"3px 8px",fontSize:9,border:"none",borderRadius:4,fontWeight:600,background:hasKey?"#26A69A22":"#FF525218",color:hasKey?"#26A69A":"#FF5252"}},"⚙️"),
+        h("button",{onClick:function(){var d=D();dlDXF(makeDXF(d.pipes,d.valves));},style:{padding:"3px 8px",fontSize:9,background:"#238636",color:"#fff",border:"none",borderRadius:4,fontWeight:600}},"DXF"),
+        h("button",{onClick:function(){commit([],[]);$.drw=null;$.selIdx=null;},style:{padding:"3px 8px",fontSize:9,background:"#1a1f27",color:"#666",border:"none",borderRadius:4}},"초기화")
+      )
+    ),
+    // Settings
+    showSettings&&h("div",{style:{padding:"10px 12px",background:"#131820",borderBottom:"1px solid #1a1f27",flexShrink:0}},
+      h("div",{style:{fontSize:11,fontWeight:700,marginBottom:6}},"⚙️ API 설정 ",hasKey&&h("span",{style:{color:"#26A69A",fontSize:9}},"✓ 연결됨")),
+      h("div",{style:{display:"flex",gap:4}},
+        h("input",{type:"password",value:apiKey,onChange:function(e){saveKey(e.target.value);},placeholder:"Claude API Key (sk-ant-...)",style:{flex:1,padding:"6px 8px",fontSize:10,background:"#1a1f27",border:"1px solid #2d333b",borderRadius:4,color:"#c9d1d9",fontFamily:"monospace"}}),
+        h("button",{onClick:function(){setShowSettings(false);},style:{padding:"5px 10px",fontSize:10,background:"#1a1f27",border:"1px solid #333",borderRadius:4,color:"#666"}},"닫기")
+      ),
+      h("div",{style:{fontSize:8,color:"#4d5562",marginTop:4}},"키 없으면 📋JSON 탭 사용 · 키는 기기에만 저장")
+    ),
+    // Canvas
+    h("div",{style:{flex:1,position:"relative",overflow:"hidden"}},
+      h("canvas",{ref:cvR,onPointerDown:onPD,onPointerMove:onPM,onPointerUp:onPU,onPointerLeave:onPU,onPointerCancel:onPU,onTouchStart:onTS,onTouchMove:onTM,onTouchEnd:onTE,onWheel:onWh,style:{width:"100%",height:"100%",touchAction:"none"}}),
+      $.drw&&h("button",{onClick:function(){$.drw=null;upd();},style:{position:"absolute",top:40,right:6,width:36,height:36,borderRadius:"50%",background:"rgba(255,82,82,.12)",border:"1px solid rgba(255,82,82,.25)",color:"#FF5252",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}},"X")
+    ),
+    // Panels
+    h("div",{style:{flexShrink:0}},
+      // Axis panel
+      $.panel==="axis"&&h("div",{style:{display:"flex",gap:4,padding:"10px 8px",justifyContent:"center",background:"#0a0e14",borderTop:"1px solid #1a1f27"}},
+        axisBtns.map(function(b){return h("button",{key:b.id,onClick:function(){$.lock=b.id;upd();},style:{flex:1,maxWidth:70,padding:"10px 4px",borderRadius:8,border:($.lock===b.id?"2px solid "+b.c:"2px solid #1a1f27"),background:$.lock===b.id?b.c+"18":"#0f1318",color:$.lock===b.id?b.c:"#3d4450",display:"flex",flexDirection:"column",alignItems:"center",gap:2}},h("span",{style:{fontSize:14,fontWeight:800}},b.l),h("span",{style:{fontSize:9,opacity:.7}},b.s2));})
+      ),
+      // Color panel
+      $.panel==="color"&&h("div",{style:{display:"flex",gap:6,justifyContent:"center",flexWrap:"wrap",padding:"10px 8px",background:"#0a0e14",borderTop:"1px solid #1a1f27"}},
+        COLORS.map(function(c){return h("button",{key:c.id,onClick:function(){applyColor(c.hex);},style:{width:36,height:36,borderRadius:8,border:$.dc===c.hex?"3px solid #fff":"2px solid #333",background:c.hex,display:"flex",alignItems:"center",justifyContent:"center"}},$.dc===c.hex&&h("span",{style:{fontSize:14,color:c.hex==="#FFFFFF"?"#000":"#fff",fontWeight:900}},"✓"));})
+      ),
+      // Catalog panel
+      $.panel==="catalog"&&h("div",{style:{maxHeight:280,overflow:"auto",padding:8,background:"#0a0e14",borderTop:"1px solid #1a1f27"}},
+        h("div",{style:{display:"flex",gap:3,marginBottom:6,overflowX:"auto"}},catKeys.map(function(c){return h("button",{key:c,onClick:function(){setSelCat(c);},style:{padding:"5px 10px",borderRadius:5,border:selCat===c?"1.5px solid #58a6ff":"1px solid #1a1f27",background:selCat===c?"#58a6ff12":"#0f1318",color:selCat===c?"#58a6ff":"#4d5562",fontSize:9,fontWeight:600,whiteSpace:"nowrap",flexShrink:0}},c);})),
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:4}},(SYM_CATS[selCat]||[]).map(function(k){return h("button",{key:k,onClick:function(){$.sv=k;$.tool="valve";upd();},style:{padding:"8px 4px",borderRadius:6,border:$.sv===k?"2px solid "+$.dc:"1px solid #1a1f27",background:$.sv===k?"#ffffff10":"#0f1318",display:"flex",flexDirection:"column",alignItems:"center",gap:2}},h("span",{style:{fontSize:9,color:$.sv===k?$.dc:"#8b949e",fontWeight:600}},SYMS[k]?SYMS[k].name:k));}))
+      ),
+      // Sketch panel
+      $.panel==="sketch"&&h("div",{style:{maxHeight:420,overflow:"auto",padding:10,background:"#0a0e14",borderTop:"1px solid #1a1f27"}},
+        h("div",{style:{display:"flex",gap:4,marginBottom:8}},
+          h("button",{onClick:function(){stopCam();setSkMode("upload");},style:{padding:"6px 12px",fontSize:10,fontWeight:600,borderRadius:6,border:skMode==="upload"?"1.5px solid #26A69A":"1px solid #1a1f27",background:skMode==="upload"?"#26A69A18":"#0f1318",color:skMode==="upload"?"#26A69A":"#666"}},"📁 이미지"),
+          h("button",{onClick:startCam,style:{padding:"6px 12px",fontSize:10,fontWeight:600,borderRadius:6,border:skMode==="camera"?"1.5px solid #26A69A":"1px solid #1a1f27",background:skMode==="camera"?"#26A69A18":"#0f1318",color:skMode==="camera"?"#26A69A":"#666"}},"📷 카메라"),
+          h("button",{onClick:function(){stopCam();setSkMode("json");},style:{padding:"6px 12px",fontSize:10,fontWeight:600,borderRadius:6,border:skMode==="json"?"1.5px solid #26A69A":"1px solid #1a1f27",background:skMode==="json"?"#26A69A18":"#0f1318",color:skMode==="json"?"#26A69A":"#666"}},"📋 JSON"),
+          h("button",{onClick:function(){stopCam();$.panel="none";upd();},style:{marginLeft:"auto",padding:"5px 10px",fontSize:10,background:"#1a1f27",border:"1px solid #333",borderRadius:4,color:"#666"}},"✕")
+        ),
+        // Camera
+        skMode==="camera"&&h("div",{style:{position:"relative"}},
+          h("video",{ref:skVideoRef,style:{width:"100%",maxHeight:250,borderRadius:8,background:"#000"},playsInline:true,muted:true}),
+          h("button",{onClick:captureCam,style:{position:"absolute",bottom:10,left:"50%",transform:"translateX(-50%)",width:56,height:56,borderRadius:"50%",background:"#fff",border:"4px solid #26A69A"}},
+            h("div",{style:{width:40,height:40,borderRadius:"50%",background:"#26A69A",margin:"auto"}}))
+        ),
+        // Upload
+        skMode==="upload"&&h("div",null,
+          h("input",{ref:skFileRef,type:"file",accept:"image/*",onChange:handleSkFile,style:{display:"none"}}),
+          !skImg?h("button",{onClick:function(){skFileRef.current&&skFileRef.current.click();},style:{width:"100%",padding:"30px 0",border:"2px dashed #2d333b",borderRadius:10,background:"transparent",color:"#666",fontSize:12,display:"flex",flexDirection:"column",alignItems:"center",gap:6}},h("span",{style:{fontSize:28}},"📐"),h("span",null,"이미지 선택 (갤러리/파일)"),h("span",{style:{fontSize:9,color:"#444"}},"배관 사진 또는 스케치")):
+          h("div",null,
+            h("div",{style:{position:"relative",marginBottom:8}},
+              h("img",{src:skImg,style:{width:"100%",maxHeight:200,objectFit:"contain",borderRadius:8,border:"1px solid #2d333b"}}),
+              h("button",{onClick:function(){setSkImg(null);setSkResult(null);setSkErr(null);},style:{position:"absolute",top:4,right:4,width:24,height:24,borderRadius:"50%",background:"#FF525288",border:"none",color:"#fff",fontSize:12}},"✕")
+            ),
+            !skResult&&(
+              h("button",{onClick:analyzeSketch,disabled:skBusy,style:{width:"100%",padding:"10px 0",borderRadius:8,border:"none",background:skBusy?"#333":"linear-gradient(135deg,#26A69A,#00796B)",color:"#fff",fontSize:12,fontWeight:700}},skBusy?"🔍 분석 중...":(hasKey?"🤖 AI 분석 (자체 키)":"🤖 AI 분석 (서버)"))
+            ),
+            skErr&&h("div",{style:{marginTop:6,padding:"6px 10px",borderRadius:6,background:"#FF525218",fontSize:10,color:"#FF5252"}},skErr),
+            skResult&&h("div",{style:{marginTop:8}},
+              h("div",{style:{padding:"8px 10px",borderRadius:8,background:"#26A69A12",border:"1px solid #26A69A33",marginBottom:6}},
+                h("div",{style:{fontSize:11,fontWeight:700,color:"#26A69A"}},"✅ 분석 완료"),
+                skResult.info&&h("div",{style:{fontSize:9,color:"#8b949e"}},(skResult.info.pipe_size||"")+" "+(skResult.info.pipe_material||"")+" — "+(skResult.info.title||"")),
+                h("div",{style:{fontSize:9,color:"#666",marginTop:4}},(skResult.segments?skResult.segments.length:0)+"개 구간")
+              ),
+              h("div",{style:{maxHeight:120,overflow:"auto",marginBottom:6}},
+                (skResult.segments||[]).map(function(seg,i){return h("div",{key:i,style:{display:"flex",gap:4,alignItems:"center",padding:"3px 0",borderBottom:"1px solid #1a1f27",fontSize:10}},
+                  h("span",{style:{color:"#26A69A",width:20,textAlign:"center"}},i+1),
+                  h("select",{value:seg.direction,onChange:function(e){var ns=skResult.segments.slice();ns[i]=Object.assign({},ns[i],{direction:e.target.value});setSkResult(Object.assign({},skResult,{segments:ns}));},style:{padding:"3px 4px",fontSize:10,background:"#1a1f27",border:"1px solid #2d333b",borderRadius:4,color:"#c9d1d9",width:90}},dirOpts.map(function(o){return h("option",{key:o.v,value:o.v},o.l);})),
+                  h("input",{type:"number",step:"0.1",min:"0.1",value:seg.length,onChange:function(e){var ns=skResult.segments.slice();ns[i]=Object.assign({},ns[i],{length:parseFloat(e.target.value)||0.1});setSkResult(Object.assign({},skResult,{segments:ns}));},style:{padding:"3px 4px",fontSize:10,background:"#1a1f27",border:"1px solid #2d333b",borderRadius:4,color:"#c9d1d9",width:50,textAlign:"center"}}),
+                  h("span",{style:{color:"#666",fontSize:9}},"m")
+                );})
+              ),
+              h("button",{onClick:applySketch,style:{width:"100%",padding:"10px 0",borderRadius:8,border:"none",background:"linear-gradient(135deg,#238636,#166534)",color:"#fff",fontSize:12,fontWeight:700}},"✓ 도면에 적용")
+            )
+          )
+        ),
+        // JSON paste
+        skMode==="json"&&h("div",null,
+          h("div",{style:{fontSize:10,color:"#8b949e",marginBottom:6}},"채팅에서 받은 JSON을 붙여넣으세요"),
+          h("textarea",{value:skJson,onChange:function(e){setSkJson(e.target.value);},placeholder:'{"segments":[{"direction":"right","length":1.8},...]}',style:{width:"100%",height:100,padding:8,fontSize:10,background:"#1a1f27",border:"1px solid #2d333b",borderRadius:6,color:"#c9d1d9",fontFamily:"monospace",resize:"vertical"}}),
+          skErr&&h("div",{style:{marginTop:4,fontSize:9,color:"#FF5252"}},skErr),
+          h("button",{onClick:applyJsonPaste,style:{width:"100%",marginTop:6,padding:"8px 0",borderRadius:6,border:"none",background:"linear-gradient(135deg,#26A69A,#00796B)",color:"#fff",fontSize:11,fontWeight:700}},"JSON 분석"),
+          skResult&&h("div",{style:{marginTop:8}},
+            h("div",{style:{padding:"6px 8px",borderRadius:6,background:"#26A69A12",fontSize:10,color:"#26A69A",marginBottom:6}},"✅ "+(skResult.segments?skResult.segments.length:0)+"개 구간"),
+            h("button",{onClick:applySketch,style:{width:"100%",padding:"10px 0",borderRadius:8,border:"none",background:"linear-gradient(135deg,#238636,#166534)",color:"#fff",fontSize:12,fontWeight:700}},"✓ 도면에 적용")
+          )
+        )
+      )
+    ),
+    // Tabs
+    h("div",{style:{display:"flex",minHeight:54,background:"#0f1318",borderTop:"1px solid #1a1f27",flexShrink:0,paddingBottom:"env(safe-area-inset-bottom,0px)"}},
+      tabs.map(function(btn){
+        var isA=btn.id==="axis"?$.panel==="axis":btn.id==="color"?$.panel==="color":btn.id==="sketch"?$.panel==="sketch":btn.id==="valve"?($.tool==="valve"||$.panel==="catalog"):$.tool===btn.id;
+        return h("button",{key:btn.id,onClick:function(){
+          if(btn.id==="axis"){$.panel=$.panel==="axis"?"none":"axis";upd();return;}
+          if(btn.id==="color"){$.panel=$.panel==="color"?"none":"color";upd();return;}
+          if(btn.id==="sketch"){$.panel=$.panel==="sketch"?"none":"sketch";$.drw=null;$.selIdx=null;upd();return;}
+          if(btn.id==="valve"){$.tool="valve";$.drw=null;$.selIdx=null;$.panel=$.panel==="catalog"?"none":"catalog";upd();return;}
+          if(btn.id==="select"){$.tool="select";$.drw=null;$.panel="none";upd();return;}
+          $.tool=btn.id;$.drw=null;$.selIdx=null;$.panel="none";upd();
+        },style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"4px 0",background:isA?btn.c+"12":"transparent",border:"none",borderTop:isA?"2px solid "+btn.c:"2px solid transparent",color:isA?btn.c:"#4d5562",minHeight:48}},
+        h("span",{style:{fontSize:btn.id==="color"?20:btn.id==="sketch"?15:17,lineHeight:"1",color:btn.id==="color"?$.dc:undefined}},btn.icon),
+        h("span",{style:{fontSize:8,marginTop:1}},btn.label));
+      })
+    )
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+// PWA Service Worker 등록
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+</script>
+</body>
+</html>
